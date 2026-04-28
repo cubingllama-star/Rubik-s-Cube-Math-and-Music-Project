@@ -1,0 +1,54 @@
+import os
+from midiutil import MIDIFile
+
+move_to_pitch = {
+    'R': 60, 'L': 62, 'U': 64, 'D': 65, 'F': 67, 'B': 69,
+    'Rprime': 58, 'Lprime': 56, 'Uprime': 54, 'Dprime': 52, 'Fprime': 51, 'Bprime': 50
+}
+
+def parse_move(move):
+    base = move[0]
+    modifier = move[1:] if len(move) > 1 else ''
+
+    pitch = move_to_pitch.get(base, 60)
+    duration = 1
+    if modifier == "'":
+        pitch -= 1
+    elif modifier == "2":
+        duration = 2
+    return pitch, duration
+
+def cube_to_music(sequence, filename="cube.mid"):
+    midi = MIDIFile(1)
+    track = 0
+    time = 0
+    midi.addTempo(track, time, 120)
+
+    for move in sequence.split():
+        pitch, duration = parse_move(move)
+        midi.addNote(track, 0, pitch, time, duration, 100)
+        time += duration
+
+    with open(filename, "wb") as f:
+        midi.writeFile(f)
+    print(f"MIDI saved as {filename}")
+    os.system(f"open {filename}")
+
+# scrambles/solves used
+lucescramble = R F2 Dprime F2 D L2 U2 L2 U B2 Uprime L2 R2 Fprime Rprime Uprime Lprime Fprime Uprime B D
+
+lucesolve = (U Dprime F Rprime Uprime R B Rprime Lprime Rprime U R U Lprime Uprime L Uprime R U Rprime R U Rprime Uprime R U Rprime
+  U2 R U Rprime Lprime U Lprime Uprime L U Lprime Uprime F L Fprime Lprime B Lprime U L Uprime Bprime
+  Uprime Dprime F Rprime Uprime R Bprime Lprime R2 U R U Lprime Uprime L Uprime R U Rprime Rprime Uprime R U Rprime U
+  R U2 Bprime Uprime B Uprime Rprime U R Uprime  Rprime Uprime R2 U Rprime Uprime Rprime F R2 Uprime Rprime Uprime R U
+  Rprime Fprime R2 U R U Rprime Uprime Rprime Uprime Rprime U Rprime
+  )
+
+woldrecordscramble =  L B R2 Bprime R2 U2 F D R2 U R2 F2 D2 R U B L2
+
+worldrecordsolve = L U F Uprime L U Lprime U2 Lprime B L R U2 R2 Uprime R U R U2 Rprime Uprime Fprime L F Rprime Fprime Lprime
+
+
+scramble = ("lucescramble")
+cube_to_music(scramble)
+
